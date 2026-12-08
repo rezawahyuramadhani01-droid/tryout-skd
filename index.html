@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Try Out SKD CPNS 2026 — Simulasi CAT BKN</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div>
+        <h1 class="brand-title">Try Out SKD CPNS 2026</h1>
+        <p class="brand-subtitle">Simulasi CAT BKN &bull; Kepmenpan-RB Nomor 674 Tahun 2026</p>
+      </div>
+      <div class="header-actions" id="header-meta"></div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- VIEW 1: BERANDA / KONFIGURASI -->
+    <section id="setup-view" class="view active">
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2>Ketersediaan Bank Soal</h2>
+            <p class="muted" id="bank-status-text">Memuat bank soal...</p>
+          </div>
+          <div class="bank-actions">
+            <label class="btn btn-outline btn-sm" for="manual-json-input">Muat File JSON Manual</label>
+            <input type="file" id="manual-json-input" accept=".json,application/json" multiple hidden>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Total Bank</span>
+            <strong class="stat-value" id="stat-total">0</strong>
+            <span class="stat-hint">Target penuh: &ge; 110</span>
+          </div>
+          <div class="stat-box stat-twk">
+            <span class="stat-label">TWK</span>
+            <strong class="stat-value" id="stat-twk">0</strong>
+            <span class="stat-hint">Kuota simulasi: 30</span>
+          </div>
+          <div class="stat-box stat-tiu">
+            <span class="stat-label">TIU</span>
+            <strong class="stat-value" id="stat-tiu">0</strong>
+            <span class="stat-hint">Kuota simulasi: 35</span>
+          </div>
+          <div class="stat-box stat-tkp">
+            <span class="stat-label">TKP</span>
+            <strong class="stat-value" id="stat-tkp">0</strong>
+            <span class="stat-hint">Kuota simulasi: 45</span>
+          </div>
+        </div>
+        <div id="bank-empty-notice" class="alert alert-warning hidden">
+          Bank soal masih kosong. Tambahkan file JSON soal ke folder <code>bank/</code>, jalankan
+          <code>python tools/validate_bank.py</code> dan <code>python tools/build_web_data.py</code>,
+          atau gunakan tombol <strong>Muat File JSON Manual</strong> di atas.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Pengaturan Sesi Try Out</h2>
+        <form id="setup-form" class="setup-grid">
+          <div class="form-group">
+            <label for="mode-select">Mode Try Out</label>
+            <select id="mode-select">
+              <option value="simulasi">Simulasi Penuh CAT (30 TWK, 35 TIU, 45 TKP)</option>
+              <option value="latihan">Latihan Terarah (Pilih Subtes / Subtopik)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="kebutuhan-select">Jenis Kebutuhan (Ambang Batas 2026)</label>
+            <select id="kebutuhan-select">
+              <option value="umum">Kebutuhan Umum (TWK &ge; 65, TIU &ge; 80, TKP &ge; 166)</option>
+              <option value="cumlaude_diaspora">Cum Laude &amp; Diaspora (Total &ge; 311, TIU &ge; 85)</option>
+              <option value="disabilitas_papua">Disabilitas / Putra-Putri Papua (Total &ge; 286, TIU &ge; 60)</option>
+              <option value="disabilitas_netra">Disabilitas Sensorik Netra (130 Menit; Total &ge; 286, TIU &ge; 60)</option>
+              <option value="olahragawan">Olahragawan Berprestasi (Nilai Terendah Pelamar Khusus)</option>
+            </select>
+          </div>
+
+          <div id="latihan-options" class="latihan-panel hidden">
+            <div class="form-group">
+              <label for="subtes-select">Subtes</label>
+              <select id="subtes-select">
+                <option value="SEMUA">Semua (Proporsional TWK/TIU/TKP)</option>
+                <option value="TWK">TWK (Tes Wawasan Kebangsaan)</option>
+                <option value="TIU">TIU (Tes Intelegensia Umum)</option>
+                <option value="TKP">TKP (Tes Karakteristik Pribadi)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="subtopik-select">Subtopik</label>
+              <select id="subtopik-select">
+                <option value="SEMUA">Semua Subtopik</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="jumlah-select">Jumlah Soal</label>
+              <select id="jumlah-select">
+                <option value="10">10 Soal</option>
+                <option value="20" selected>20 Soal</option>
+                <option value="30">30 Soal</option>
+                <option value="50">50 Soal</option>
+                <option value="ALL">Semua Soal Tersedia</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="kesulitan-select">Tingkat Kesulitan</label>
+              <select id="kesulitan-select">
+                <option value="campuran">Campuran (Target 30% Mudah, 50% Sedang, 20% Sulit)</option>
+                <option value="SEMUA">Acak Semua Kesulitan</option>
+                <option value="mudah">Mudah Saja</option>
+                <option value="sedang">Sedang Saja</option>
+                <option value="sulit">Sulit Saja</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="timer-mode-select">Pengaturan Waktu</label>
+              <select id="timer-mode-select">
+                <option value="auto">Proporsional (~55 detik/soal)</option>
+                <option value="none">Tanpa Timer (Latihan Santai)</option>
+                <option value="custom">Kustom (Menit)</option>
+              </select>
+            </div>
+
+            <div class="form-group hidden" id="custom-minutes-wrap">
+              <label for="custom-minutes-input">Durasi Kustom (menit)</label>
+              <input type="number" id="custom-minutes-input" min="1" max="240" value="30">
+            </div>
+          </div>
+
+          <div class="form-group checkbox-group full-span">
+            <label class="checkbox-label">
+              <input type="checkbox" id="shuffle-options-check">
+              <span>Acak urutan opsi A&ndash;E di setiap soal (pembahasan tetap mengikuti label sesi aktif)</span>
+            </label>
+          </div>
+
+          <div class="full-span setup-footer">
+            <p class="muted" id="session-preview-text"></p>
+            <button type="submit" class="btn btn-primary btn-lg" id="start-btn">Mulai Try Out</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" id="history-card">
+        <div class="card-header-row">
+          <h2>Riwayat Try Out Lokal</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="clear-history-btn">Hapus Riwayat</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: UJIAN CAT -->
+    <section id="exam-view" class="view">
+      <div class="exam-topbar card">
+        <div class="exam-info">
+          <span class="badge badge-primary" id="exam-mode-badge">Simulasi</span>
+          <span class="muted" id="exam-kebutuhan-label"></span>
+        </div>
+        <div class="exam-counters">
+          <span>Dijawab: <strong id="count-answered">0</strong></span>
+          <span>Ragu: <strong id="count-flagged">0</strong></span>
+          <span>Kosong: <strong id="count-empty">0</strong></span>
+        </div>
+        <div class="exam-timer-wrap">
+          <div class="timer-box" id="exam-timer">00:00:00</div>
+          <button type="button" class="btn btn-danger" id="finish-exam-btn">Selesai &amp; Nilai</button>
+        </div>
+      </div>
+
+      <div class="exam-layout">
+        <div class="card question-panel">
+          <div class="question-meta">
+            <div>
+              <strong id="q-number-label">Soal 1 / 110</strong>
+              <span class="badge" id="q-subtes-badge">TWK</span>
+              <span class="badge badge-neutral" id="q-subtopik-badge">integritas</span>
+              <span class="badge badge-neutral" id="q-kesulitan-badge">sedang</span>
+            </div>
+            <span class="muted q-id-text" id="q-id-label"></span>
+          </div>
+
+          <div id="q-text" class="question-text"></div>
+
+          <div id="q-options" class="options-list"></div>
+
+          <div class="question-nav">
+            <button type="button" class="btn btn-outline" id="prev-btn">&larr; Sebelumnya</button>
+            <div class="question-mid-actions">
+              <button type="button" class="btn btn-warning" id="flag-btn">Tandai Ragu-ragu</button>
+              <button type="button" class="btn btn-outline" id="clear-answer-btn">Kosongkan</button>
+            </div>
+            <button type="button" class="btn btn-primary" id="next-btn">Berikutnya &rarr;</button>
+          </div>
+          <p class="muted shortcut-hint">
+            Pintasan keyboard: <code>A</code>&ndash;<code>E</code> pilih jawaban,
+            <code>&larr;</code> / <code>&rarr;</code> pindah soal, <code>R</code> tandai ragu-ragu.
+          </p>
+        </div>
+
+        <aside class="card nav-panel">
+          <div class="nav-tabs" id="nav-subtes-tabs">
+            <button type="button" class="nav-tab active" data-filter="ALL">Semua</button>
+            <button type="button" class="nav-tab" data-filter="TWK">TWK</button>
+            <button type="button" class="nav-tab" data-filter="TIU">TIU</button>
+            <button type="button" class="nav-tab" data-filter="TKP">TKP</button>
+          </div>
+          <div id="question-grid" class="question-grid"></div>
+          <div class="nav-legend">
+            <span><i class="dot dot-answered"></i> Dijawab</span>
+            <span><i class="dot dot-flagged"></i> Ragu</span>
+            <span><i class="dot dot-empty"></i> Kosong</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HASIL & PEMBAHASAN -->
+    <section id="result-view" class="view">
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2>Hasil Evaluasi Try Out</h2>
+            <p class="muted" id="result-meta-text"></p>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn btn-primary" id="retry-btn">Ulangi (Acak Baru)</button>
+            <button type="button" class="btn btn-outline" id="back-home-btn">Beranda</button>
+          </div>
+        </div>
+
+        <div id="threshold-banner" class="alert"></div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Skor Total SKD</span>
+            <strong class="stat-value" id="res-total">0</strong>
+            <span class="stat-hint" id="res-total-max">Maks 550</span>
+          </div>
+          <div class="stat-box stat-twk">
+            <span class="stat-label">TWK</span>
+            <strong class="stat-value" id="res-twk">0</strong>
+            <span class="stat-hint" id="res-twk-detail">-</span>
+          </div>
+          <div class="stat-box stat-tiu">
+            <span class="stat-label">TIU</span>
+            <strong class="stat-value" id="res-tiu">0</strong>
+            <span class="stat-hint" id="res-tiu-detail">-</span>
+          </div>
+          <div class="stat-box stat-tkp">
+            <span class="stat-label">TKP</span>
+            <strong class="stat-value" id="res-tkp">0</strong>
+            <span class="stat-hint" id="res-tkp-detail">-</span>
+          </div>
+        </div>
+
+        <div id="threshold-details" class="threshold-table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>Analisis Subtopik &amp; Area Perbaikan</h2>
+        <div id="weakest-box" class="alert alert-info"></div>
+        <div id="subtopic-analysis" class="subtopic-table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h2>Pembahasan Soal</h2>
+          <div class="review-filters" id="review-filters">
+            <button type="button" class="btn btn-sm btn-primary" data-review="ALL">Semua</button>
+            <button type="button" class="btn btn-sm btn-outline" data-review="NEED_WORK">Salah / TKP &lt; 4</button>
+            <button type="button" class="btn btn-sm btn-outline" data-review="EMPTY">Kosong</button>
+            <button type="button" class="btn btn-sm btn-outline" data-review="TWK">TWK</button>
+            <button type="button" class="btn btn-sm btn-outline" data-review="TIU">TIU</button>
+            <button type="button" class="btn btn-sm btn-outline" data-review="TKP">TKP</button>
+          </div>
+        </div>
+        <div id="review-list" class="review-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Data bundle fallback untuk akses langsung via file:// -->
+  <script src="data/bank_merged.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
